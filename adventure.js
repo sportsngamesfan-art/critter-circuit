@@ -138,6 +138,7 @@ function beginTrail(){
  }
 }
 function finishBridge(){
+ doctorEnd('finish')
  gA=false;f.forEach(car=>car.visible=false);advance(3);$A(finish);MA=0
 }
 function interact(){

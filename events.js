@@ -42,6 +42,7 @@ function resetRun(racing,start){
  l.step()
 }
 function recover(){
+ if(doctorRace)doctorRace.recoveries++
  if(gA)$A(_+gate)
  else if(!stage && region===0 && G.position.distanceTo(h(CA))<18)$A(CA)
  else {

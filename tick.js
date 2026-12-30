@@ -47,4 +47,4 @@ if(correction.lengthSq()>0){
   P.setLinvel(vel,true)
  }
 }
-if(mission&&gA&&MA>35){ig();GI('title').textContent='Time expired';GI('resume').hidden=true;GI('result').textContent='Restart to retry the bridge.'}
+if(mission&&gA&&MA>35){doctorEnd('timeout');ig();GI('title').textContent='Time expired';GI('resume').hidden=true;GI('result').textContent='Restart to retry the bridge.'}

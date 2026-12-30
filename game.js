@@ -258,6 +258,7 @@ async function Fc() {
       LI.copy(G.position));
   }
   function fI(IA, QA = 0) {
+    doctorEnd(IA?'restart':'exit')
     forgeRace=false;actionResultForge.hidden=true;
     resetSlipper();resetRun(IA,QA);
     (Cy(),
@@ -269,8 +270,10 @@ async function Fc() {
       $A(QA),
       f.forEach((SA) => (SA.visible = IA)),
       SI("hud"));
+    if(IA)doctorStart()
   }
   function NI() {
+    doctorEnd('exit')
     forgeRace=false;actionResultForge.hidden=true;viewMode=0;hidePlates=false;mission=false;cut=0;raceLevel=null;dismount(false);episode=-1;restorePass();
     ($A(0), f.forEach((IA) => (IA.visible = !1)), SI("menu"));
   }
@@ -283,7 +286,7 @@ async function Fc() {
           "   /   " +
           (YA === 1 ? "Gold" : YA === 2 ? "Silver" : "Finisher")
         : ""),
-      IA && award(),IA && !stage &&
+      IA && (doctorEnd('finish'),award()),IA && !stage &&
         ((localStorage.record = DQ(+localStorage.record || 1 / 0, MA)),
         (localStorage.races = Number(localStorage.races || 0) + 1)));
   }
@@ -413,6 +416,7 @@ async function Fc() {
   /*include controls*/
   /*include suntrace*/
   /*include budget*/
+  /*include race-doctor*/
   NI();
   let d = performance.now(),
     og = 0,
@@ -485,7 +489,7 @@ async function Fc() {
           paints: q.length,
           colliders: r,
         }),
-        adaptResolution(window.stats.fps),(kI = 0),
+        doctorSample(window.stats.fps),adaptResolution(window.stats.fps),(kI = 0),
         (nI = IA)),
       requestAnimationFrame(KA));
   }
