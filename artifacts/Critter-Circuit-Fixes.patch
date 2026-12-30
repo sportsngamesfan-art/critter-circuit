@@ -1,0 +1,93 @@
+--- a/adventure.js
++++ b/adventure.js
+@@ -33,7 +33,36 @@
+ const tasks=['Talk to Pip · E','Enter the kart · E','Race the causeway','Park and exit · E','Jump both fallen logs · Space','Talk to Ranger Jun · E','Jun’s lesson','Practice sword','Return the bell · E','Trail jacket earned · L locker']
+ const dialogue=['Pip   “The herd ran when the bridge bell fell. Take my spare to Jun!”','Jun   “The calves spook easily. Practice on my pads before we ring the bell.”','Jun   “Hear those hoofbeats? They know the way home.”']
+ const heroBar=document.createElement('div')
+-heroBar.id='task';GI('hud').append(heroBar)
++const questHud=document.createElement('section'),questRows=document.createElement('ul')
++questHud.id='task'
++questRows.setAttribute('aria-label','Quest objectives')
++heroBar.id='current-action'
++questHud.append(questRows,heroBar)
++GI('hud').append(questHud)
++let lastQuestState=''
++function updateQuestHud(){
++ if(!v)return
++ questHud.hidden=gA&&!mission
++ if(questHud.hidden)return
++ const {trail,lamps,millStage,chapter=0}=profile
++ const state=[trail,lamps,millStage,chapter].join('/')
++ if(state===lastQuestState)return
++ lastQuestState=state
++ const nextLamp=lampTrail[lamps]
++ const station=millStations[millStage]
++ const objectives=[
++  ['The bridge bell',trail===9?'Complete':tasks[trail]],
++  ['Island story',chapter===8?'Complete':chapters[chapter].slice(1,3).join(' · ')],
++  ['The lantern walk',lamps<0?'Start in the phone journal':nextLamp?(lampTrail.length-lamps)+' left · '+nextLamp.name:'Complete'],
++  ['Rainbell Mill',!millAvailable()?'Reach Ranger Jun':millStage<0?'Start in the phone journal':station?(millStations.length-millStage)+' left · '+station.action:'Complete']
++ ]
++ questRows.replaceChildren(...objectives.map(([name,objective])=>{
++  const row=document.createElement('li'),label=document.createElement('strong')
++  label.textContent=name
++  row.append(label,' · '+objective)
++  return row
++ }))
++}
+ function chirp(tone){
+  if(!zs||!Gg)return
+  const osc=Gg.createOscillator(),gain=Gg.createGain(),now=Gg.currentTime
+@@ -182,7 +211,6 @@
+  const offset=pt=>qQ.clamp(50+Math.atan2(Math.sin(b-Math.atan2(pt.x-p.x,pt.z-p.z)),Math.cos(b-Math.atan2(pt.x-p.x,pt.z-p.z)))*35,4,96)
+  compass.innerHTML=strip+'<b>▾</b>'+(foot||gA?'<i style="left:'+offset(goal)+'%">◆</i>':'')+(foot?'<i style="left:'+offset(G.position)+'%;color:cyan">P</i>':'')
+  GI('speed').hidden=foot
+- heroBar.hidden=gA&&!mission
+  heroBar.textContent=cut?dialogue[cut-1]+'   ·   Enter to skip':mission?tasks[stepQuest]+(dueling()?('   '+(hits+1)+'/3   '+(moveTime?cue()[1]:cue()[0].slice(-1)+' · '+cue()[1]+'   /   Space')):stepQuest===2?'   '+Math.ceil(35-Math.max(0,MA))+' s':'')+(dueling()?'':'   ·   H journal'):foot?'WASD move   Shift run   Space jump   B return   E enter':'E exit kart   ·   L locker'
+  if(foot)GI("event").textContent=mission&&stepQuest<2?"Bell Key":regionName();if(foot)GI('readout').textContent='On foot'
+ }
+--- a/game.js
++++ b/game.js
+@@ -448,8 +448,8 @@
+     (F.position.copy(SA).add(weatherSun),
+       F.target.position.copy(SA),
+       a.position.copy(A.position),
+-      L.update(QA),updateMotion(IA*.001,QA),expressionsFrame(QA),soundscapeFrame(QA),
+-      circleFrame(QA),wildlifeFrame(QA),trailFrame(QA),mysticFrame(),shoreFrame(),chartFrame(QA),millEnvFrame(QA),millStoryFrame(QA),renderSun(IA*.001),comicFrame(),
++      samplePlayerPose(QA),updateMotion(QA),expressionsFrame(QA),soundscapeFrame(QA),
++      circleFrame(QA),wildlifeFrame(QA),trailFrame(QA),mysticFrame(),shoreFrame(),chartFrame(QA),millEnvFrame(QA),millStoryFrame(QA),updateQuestHud(),renderSun(IA*.001),comicFrame(),
+       window.capture &&
+         ((window.frame = I.domElement.toDataURL("image/jpeg", 0.92)),
+         (window.capture = !1)),
+--- a/motion.js
++++ b/motion.js
+@@ -6,7 +6,16 @@
+ const pipHead=pip.getObjectByName('Head'),junHead=jun.getObjectByName('Head')
+ const junArm=jun.getObjectByName('SteeringArm_R')
+ const pipArm=pip.getObjectByName('SteeringArm_L')
+-function updateMotion(seconds,dt){
++const headClipQuaternion=head.quaternion.clone()
++const tailClipQuaternion=tailBone.quaternion.clone()
++function samplePlayerPose(dt){
++ head.quaternion.copy(headClipQuaternion)
++ tailBone.quaternion.copy(tailClipQuaternion)
++ L.update(dt)
++ headClipQuaternion.copy(head.quaternion)
++ tailClipQuaternion.copy(tailBone.quaternion)
++}
++function updateMotion(dt){
+  if(m==='pause')dt=0
+  poseTime+=dt
+  const weight=1-Math.exp(-16*dt)
+--- a/style.css
++++ b/style.css
+@@ -53,3 +53,9 @@
+ #compass b{left:50%;top:-2px;color:#ffcb46}#compass i{top:28px;color:#ffcb46;font-size:11px}
+ #task{position:absolute;bottom:3%;left:50%;transform:translateX(-50%);padding:12px 18px;background:#112828ef;border-bottom:3px solid #ffd362;border-radius:12px;font:17px Body;text-align:center;max-width:50vw}
+ @media(pointer:coarse){#task{bottom:125px}}
++
++#task{width:max-content;max-width:min(48vw,550px)}
++#task ul{list-style:none;margin:0 0 6px;padding:0;display:grid;gap:3px;text-align:left;font-size:.84em}
++#task strong{color:#ffe29c}
++#current-action{border-top:1px solid #ffe29c44;padding-top:5px}
++@media(max-width:650px){#task{max-width:85vw;font-size:14px}}

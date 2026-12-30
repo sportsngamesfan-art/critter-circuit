@@ -1,0 +1,16 @@
+dist/
+node_modules/
+public/engine.js
+*.blend1
+Bramble-Island.html
+
+# Local tooling and generated checks
+.vercel/
+.env*
+*.log
+*-probe.html
+.race-test-*.html
+.mill-test-*.html
+.walk-*.html
+diagnostic.html
+ray-fixture.html

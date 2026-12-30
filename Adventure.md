@@ -1,0 +1,9 @@
+# The Bridge Bell
+
+Open Adventure.html in Chrome. Select Story mode and the first chapter button. E talks to Pip. Press Enter to skip a scene, then E to enter. Hold W after the countdown and stay on the causeway. You have 35 seconds. The kart parks automatically. Press E to step out. Use W/S to move, A/D to turn, Shift to run and Space to jump just before each log. Walk to Jun. Press E, then Enter. Stay within three metres for three J punches, followed by three K practice sword strikes. Q dodges the counter cue. Press E again to hand over the bell. Enter ends the closing scene. L opens the locker where you can equip the ranger jacket. Garage also includes the locker.
+
+H opens the journal. Esc closes dialogs and pauses play. R returns to the current checkpoint. In Free roam, stop and press E to leave or enter the kart. B brings the walker back to the kart. Shift E starts the legacy marked event when available. Quick race has a separate race selector.
+
+The chapter saves progress in this browser. The original racing chapters are also available through Story mode. For source build instructions see README.md. Blender 5.3 can regenerate the starter assets with art/start.py. The chapter uses keyboard controls.
+
+Tests in Chrome covered the introduction, bridge, parking, walking, log jumps, ranger drills, jacket selection and reload, plus three Quick Race starts. A separate scripted check exercised timeout, restart, a tree, a rail and out-of-bounds recovery. The ranger sequence was tested from a saved forest checkpoint. The full island has not had exhaustive collision testing. Small props may be passable. Terrain away from routes remains incomplete. The jacket is one unlock. Combat is a short non-graphic practice drill. Lighting uses hemisphere fill for bounce, approximate fur transmission, sampled cloud layers and particle-based nitro smoke.
