@@ -416,7 +416,7 @@ async function Fc() {
   /*include controls*/
   /*include suntrace*/
   /*include budget*/
-  /*include race-doctor*/
+  /*include race_doctor*/
   NI();
   let d = performance.now(),
     og = 0,
